@@ -16,6 +16,8 @@ test('should emit an activation console message', async ({ page }) => {
   await page.goto();
 
   expect(
-    logs.filter(s => s === 'JupyterLab extension jupyterlab-va-nb-assistant is activated!')
+    logs.filter(
+      s => s === 'JupyterLab extension jupyterlab-va-nb-assistant is activated!'
+    )
   ).toHaveLength(1);
 });

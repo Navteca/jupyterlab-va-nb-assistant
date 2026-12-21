@@ -7,11 +7,15 @@ import { IMainMenu } from '@jupyterlab/mainmenu';
 import { MainAreaWidget, ToolbarButton } from '@jupyterlab/apputils';
 import { Menu } from '@lumino/widgets';
 import { ISettingRegistry } from '@jupyterlab/settingregistry';
-import isEqual from "lodash.isequal";
+import isEqual from 'lodash.isequal';
 import { Dialog, showDialog, Notification } from '@jupyterlab/apputils';
-import { DocumentRegistry } from "@jupyterlab/docregistry";
-import { NotebookPanel, INotebookModel, INotebookTracker } from "@jupyterlab/notebook";
-import { DisposableDelegate, IDisposable } from "@lumino/disposable";
+import { DocumentRegistry } from '@jupyterlab/docregistry';
+import {
+  NotebookPanel,
+  INotebookModel,
+  INotebookTracker
+} from '@jupyterlab/notebook';
+import { DisposableDelegate, IDisposable } from '@lumino/disposable';
 
 import { ChatlasWidget } from './widgets/ChatlasWidget';
 import { loadSetting, configureNewAtlas } from './utils';
@@ -20,15 +24,14 @@ import { ChatlasDropdownWidget } from './widgets/ChatlasDropdownMenuWidget';
 import EditSettingsWidget from './widgets/EditSettingsWidget';
 import isEmpty from 'lodash.isempty';
 
-import { HELP_VA_ENDPOINT, APP_VA_ENDPOINT } from "./globals";
+import { HELP_VA_ENDPOINT, APP_VA_ENDPOINT } from './globals';
 
-const PLUGIN_ID = 'jupyterlab-va-nb-assistant:plugin'
+const PLUGIN_ID = 'jupyterlab-va-nb-assistant:plugin';
 
 let globalAtlasId: string | undefined | null = undefined;
 let globalNotebookName: string;
 let globalApp: JupyterFrontEnd;
 let globalPanel: NotebookPanel;
-
 
 /**
  * Initialization data for the jupyterlab-va-nb-assistant extension.
@@ -46,14 +49,16 @@ async function activate(
   settingRegistry: ISettingRegistry,
   mainMenu: IMainMenu,
   notebookTracker: INotebookTracker,
-  panel: NotebookPanel): Promise<void> {
+  panel: NotebookPanel
+): Promise<void> {
   console.log('JupyterLab extension jupyterlab-va-nb-assistant is activated!');
 
   if (settingRegistry) {
     Promise.all([app.restored, settingRegistry.load(PLUGIN_ID)])
       .then(([, setting]) => {
         loadSetting(setting);
-      }).catch((reason) => {
+      })
+      .catch(reason => {
         console.error(
           `Something went wrong when changing the settings.\n${reason}`
         );
@@ -71,23 +76,24 @@ async function activate(
     label: 'Open Chatlas',
     caption: 'Open Chatlas',
     execute: async () => {
-      let atlasId = ''
+      let atlasId = '';
       await Promise.all([settingRegistry.load(PLUGIN_ID)])
         .then(([setting]) => {
           atlasId = loadSetting(setting);
-        }).catch((reason) => {
+        })
+        .catch(reason => {
           console.error(
             `Something went wrong when getting the current atlas id.\n${reason}`
           );
         });
 
-      if (isEqual(atlasId, "")) {
-        atlasId = await configureNewAtlas(settingRegistry, PLUGIN_ID)
+      if (isEqual(atlasId, '')) {
+        atlasId = await configureNewAtlas(settingRegistry, PLUGIN_ID);
         return;
       }
-      const content = new ChatlasWidget(atlasId, globalNotebookName)
+      const content = new ChatlasWidget(atlasId, globalNotebookName);
       content.title.label = 'Voice Atlas for JupyterLab';
-      const widget = new MainAreaWidget<ChatlasWidget>({ content })
+      const widget = new MainAreaWidget<ChatlasWidget>({ content });
       app.shell.add(widget, 'main');
     }
   });
@@ -95,7 +101,11 @@ async function activate(
   commands.addCommand(editSettings, {
     label: 'Edit Settings',
     caption: 'Settings',
-    execute: async () => { globalAtlasId ? await configureNewAtlas(settingRegistry, PLUGIN_ID, globalAtlasId) : await configureNewAtlas(settingRegistry, PLUGIN_ID) }
+    execute: async () => {
+      globalAtlasId
+        ? await configureNewAtlas(settingRegistry, PLUGIN_ID, globalAtlasId)
+        : await configureNewAtlas(settingRegistry, PLUGIN_ID);
+    }
   });
 
   commands.addCommand(createNewAtlas, {
@@ -127,7 +137,7 @@ async function activate(
         return;
       }
     }
-  })
+  });
 
   commands.addCommand(helpVoiceAtlas, {
     label: 'Help',
@@ -139,112 +149,123 @@ async function activate(
   });
 
   const menu = new Menu({ commands: app.commands });
-  menu.title.label = 'NLP'
+  menu.title.label = 'NLP';
 
   menu.addItem({
     command: createNewAtlas,
-    args: { origin: 'from menu' },
+    args: { origin: 'from menu' }
   });
 
   menu.addItem({
     command: editSettings,
-    args: { origin: 'from menu' },
+    args: { origin: 'from menu' }
   });
 
   menu.addItem({
     command: openChatlas,
-    args: { origin: 'from menu' },
+    args: { origin: 'from menu' }
   });
 
   menu.addItem({ type: 'separator' });
 
   menu.addItem({
     command: helpVoiceAtlas,
-    args: { origin: 'from menu' },
+    args: { origin: 'from menu' }
   });
 
   menu.addItem({
     command: aboutVoiceAtlas,
-    args: { origin: 'from menu' },
+    args: { origin: 'from menu' }
   });
 
   mainMenu.addMenu(menu);
-  app.docRegistry.addWidgetExtension("Notebook", new ButtonExtension());
+  app.docRegistry.addWidgetExtension('Notebook', new ButtonExtension());
 
   notebookTracker.currentChanged.connect(async (_, panel) => {
     if (panel) {
-      notebookTracker.currentWidget?.update()
+      notebookTracker.currentWidget?.update();
       panel.context.ready.then(async () => {
-        let atlasId = panel.model ? panel.model.metadata['atlas-id'] as string : undefined;
+        const atlasId = panel.model
+          ? (panel.model.metadata['atlas-id'] as string)
+          : undefined;
         globalAtlasId = atlasId;
-        globalNotebookName = panel.title.label.split(".")[0];
+        globalNotebookName = panel.title.label.split('.')[0];
         globalPanel = panel;
 
         if (atlasId) {
-          panel.toolbar.insertItem(11, "chatlas", button);
+          panel.toolbar.insertItem(11, 'chatlas', button);
         }
         globalApp = app;
-        const chatlasDropdownMenu = new ChatlasDropdownWidget(atlasId)
-        panel.toolbar.insertItem(10, "chatlasActions", chatlasDropdownMenu);
+        const chatlasDropdownMenu = new ChatlasDropdownWidget(atlasId);
+        panel.toolbar.insertItem(10, 'chatlasActions', chatlasDropdownMenu);
 
-        chatlasDropdownMenu.menuOptionChanged.connect(async (_: ChatlasWidget, menuOption: string) => {
-          if (isEqual(menuOption, 'set')) {
-            const newAtlasID = await showDialog({
-              body: new EditSettingsWidget(atlasId || ""),
-              buttons: [Dialog.cancelButton(), Dialog.okButton({ label: "Save" })],
-              focusNodeSelector: "input",
-              title: "Settings"
-            })
+        chatlasDropdownMenu.menuOptionChanged.connect(
+          async (_: ChatlasWidget, menuOption: string) => {
+            if (isEqual(menuOption, 'set')) {
+              const newAtlasID = await showDialog({
+                body: new EditSettingsWidget(atlasId || ''),
+                buttons: [
+                  Dialog.cancelButton(),
+                  Dialog.okButton({ label: 'Save' })
+                ],
+                focusNodeSelector: 'input',
+                title: 'Settings'
+              });
 
-            if (newAtlasID.button.label === "Cancel") {
-              return;
-            }
-
-            if (isEmpty(newAtlasID.value)) {
-              Notification.error(`Please, insert a valid Atlas Id. Visit help.voiceatlas.com for more information.`, { autoClose: 3000 });
-              return;
-            } else {
-              console.log(`Saving Atlas ID => ${newAtlasID.value}`)
-              if (panel.model) {
-                panel.model.metadata['atlas-id'] = newAtlasID.value;
+              if (newAtlasID.button.label === 'Cancel') {
+                return;
               }
-              app.commands.execute('docmanager:save')
-              globalAtlasId = newAtlasID.value;
-              panel.toolbar.insertItem(11, "chatlas", button);
+
+              if (isEmpty(newAtlasID.value)) {
+                Notification.error(
+                  'Please, insert a valid Atlas Id. Visit help.voiceatlas.com for more information.',
+                  { autoClose: 3000 }
+                );
+                return;
+              } else {
+                console.log(`Saving Atlas ID => ${newAtlasID.value}`);
+                if (panel.model) {
+                  panel.model.metadata['atlas-id'] = newAtlasID.value;
+                }
+                app.commands.execute('docmanager:save');
+                globalAtlasId = newAtlasID.value;
+                panel.toolbar.insertItem(11, 'chatlas', button);
+              }
+            }
+            if (isEqual(menuOption, 'delete')) {
+              if (panel.model) {
+                delete panel.model.metadata['atlas-id'];
+              }
+              app.commands.execute('docmanager:save');
+              panel.toolbar.layout?.removeWidget(button);
+              globalAtlasId = undefined;
             }
           }
-          if (isEqual(menuOption, 'delete')) {
-            if (panel.model) {
-              delete panel.model.metadata['atlas-id'];
-            }
-            app.commands.execute('docmanager:save')
-            panel.toolbar.layout?.removeWidget(button)
-            globalAtlasId = undefined
-          }
-        })
-      })
+        );
+      });
     }
-  })
+  });
 }
 
 const openChatlas = (): void => {
-  console.log(`Calling Chatlas => ${globalAtlasId}`)
-  const content = new ChatlasWidget(globalAtlasId!, globalNotebookName)
+  console.log(`Calling Chatlas => ${globalAtlasId}`);
+  const content = new ChatlasWidget(globalAtlasId!, globalNotebookName);
   content.title.label = `Chatlas - ${globalNotebookName}`;
-  const widget = new MainAreaWidget<ChatlasWidget>({ content })
-  widget.id = `chatlas-${globalNotebookName}`
-  console.log(`Current Notebook Panel Info => ${globalPanel.id}`)
+  const widget = new MainAreaWidget<ChatlasWidget>({ content });
+  widget.id = `chatlas-${globalNotebookName}`;
+  console.log(`Current Notebook Panel Info => ${globalPanel.id}`);
   globalApp.shell.add(widget, 'main');
-}
+};
 
-let button = new ToolbarButton({
-  label: "Chatlas",
+const button = new ToolbarButton({
+  label: 'Chatlas',
   onClick: openChatlas,
-  tooltip: "Open Chatlas.",
+  tooltip: 'Open Chatlas.'
 });
 
 export class ButtonExtension
-  implements DocumentRegistry.IWidgetExtension<NotebookPanel, INotebookModel> {
+  implements DocumentRegistry.IWidgetExtension<NotebookPanel, INotebookModel>
+{
   createNew(
     panel: NotebookPanel,
     _: DocumentRegistry.IContext<INotebookModel>

@@ -1,9 +1,9 @@
 name: Check Release
 on:
   push:
-    branches: ["main"]
+    branches: ["release/jupyterlab-v3.x"]
   pull_request:
-    branches: ["*"]
+    branches: ["**"]
 
 jobs:
   check_release:
@@ -23,7 +23,7 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Upload Distributions
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: jupyterlab_va_nb_assistant-releaser-dist-${{ github.run_number }}
           path: .jupyter_releaser_checkout/dist
