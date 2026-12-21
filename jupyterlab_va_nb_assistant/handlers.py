@@ -78,7 +78,7 @@ class RouteHandler(APIHandler):
         self.finish(
             json.dumps(
                 {
-                    "data": "This is /jupyterlab-va-nb-assistant/get-example endpoint!"
+                    "data": "This is /jupyterlab-in-platform-support/get-example endpoint!"
                 }
             )
         )
@@ -89,7 +89,7 @@ def setup_handlers(web_app):
 
     base_url = web_app.settings["base_url"]
     route_pattern = url_path_join(
-        base_url, "jupyterlab-va-nb-assistant", "get-example"
+        base_url, "jupyterlab-in-platform-support", "get-example"
     )
     verify_atlas = url_path_join(base_url, "jupyterlab-voiceatlas", "verify_atlas")
     crud_atlas = url_path_join(base_url, "jupyterlab-voiceatlas", "crud_atlas")
