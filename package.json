@@ -57,19 +57,19 @@
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
-    "@emotion/styled": "^11.14.0",
-    "@jupyterlab/application": "^4.0.0",
-    "@jupyterlab/coreutils": "^6.0.0",
-    "@jupyterlab/mainmenu": "^4.3.5",
-    "@jupyterlab/services": "^7.0.0",
-    "@jupyterlab/settingregistry": "^4.3.5",
+    "@emotion/styled": "^11.14.1",
+    "@jupyterlab/application": "^4.7.0",
+    "@jupyterlab/coreutils": "^6.7.0",
+    "@jupyterlab/mainmenu": "^4.7.0",
+    "@jupyterlab/services": "^7.7.0",
+    "@jupyterlab/settingregistry": "^4.7.0",
     "@mui/material": "^6.4.7",
     "lodash.isempty": "^4.4.0",
     "lodash.isequal": "^4.5.0"
   },
   "devDependencies": {
     "@jupyterlab/builder": "^4.0.0",
-    "@jupyterlab/testutils": "^4.0.0",
+    "@jupyterlab/testutils": "^4.7.0",
     "@types/jest": "^29.2.0",
     "@types/json-schema": "^7.0.11",
     "@types/lodash.isempty": "^4.4.9",
@@ -94,7 +94,7 @@
     "stylelint-config-standard": "^26.0.0",
     "stylelint-prettier": "^2.0.0",
     "typescript": "~5.0.2",
-    "yjs": "^13.5.0"
+    "yjs": "^13.6.33"
   },
   "resolutions": {
     "sanitize-html": "^2.18.0",
